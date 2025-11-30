@@ -1,0 +1,121 @@
+<div class="todo-list-container">
+  <div class="header-section">
+    <h1>📝 Mes Tâches</h1>
+    <div class="stats" *ngIf="!isLoading">
+      <span class="stat-item">
+        <strong>{{ getStats().total }}</strong> tâches
+      </span>
+      <span class="stat-item">
+        <strong>{{ getStats().pending }}</strong> à faire
+      </span>
+      <span class="stat-item">
+        <strong>{{ getStats().withSubtasks }}</strong> avec étapes
+      </span>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filters-section">
+    <div class="search-bar">
+      <div class="search-icon">🔍</div>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (input)="applyFilters()"
+        placeholder="Rechercher une tâche..."
+        class="search-input"
+      >
+      <button
+        *ngIf="searchTerm"
+        (click)="searchTerm = ''; applyFilters()"
+        class="btn-clear-search"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="filter-controls">
+      <div class="filter-group">
+        <label class="filter-checkbox">
+          <input
+            type="checkbox"
+            [(ngModel)]="showPending"
+            (change)="applyFilters()"
+          >
+          <span class="checkmark"></span>
+          <span class="filter-label">À faire ({{ getStats().pending }})</span>
+        </label>
+
+        <label class="filter-checkbox">
+          <input
+            type="checkbox"
+            [(ngModel)]="showCompleted"
+            (change)="applyFilters()"
+          >
+          <span class="checkmark"></span>
+          <span class="filter-label">Terminées ({{ getStats().completed }})</span>
+        </label>
+      </div>
+
+      <button
+        (click)="clearFilters()"
+        class="btn btn-secondary btn-clear-filters"
+        [disabled]="!selectedTags.length && !searchTerm"
+      >
+        🔄 Réinitialiser
+      </button>
+    </div>
+
+    <!-- Filtres par tags -->
+    <div class="tags-filter-section" *ngIf="allTags.length > 0">
+      <h4>🏷️ Filtrer par catégories :</h4>
+      <div class="tags-filter-list">
+        <span
+          *ngFor="let tag of allTags"
+          class="tag filter-tag"
+          [class.active]="selectedTags.includes(tag)"
+          (click)="toggleTagFilter(tag)"
+        >
+          {{ tag }}
+          <span class="tag-count">{{ selectedTags.includes(tag) ? '✓' : '' }}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Composant d'ajout -->
+  <app-add-todo (todoAdded)="onTodoAdded($event)"></app-add-todo>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Chargement de vos tâches...</p>
+  </div>
+
+  <!-- Liste des todos -->
+  <div class="todos-container" *ngIf="!isLoading">
+    <div *ngIf="filteredTodos.length === 0" class="empty-state">
+      <div class="empty-icon">📭</div>
+      <h3>Aucune tâche trouvée</h3>
+      <p *ngIf="selectedTags.length || searchTerm">
+        Essayez de modifier vos filtres ou votre recherche
+      </p>
+      <p *ngIf="!selectedTags.length && !searchTerm">
+        Commencez par ajouter votre première tâche !
+      </p>
+    </div>
+
+    <div class="todos-list">
+      <app-todo-item
+        *ngFor="let todo of filteredTodos"
+        [todo]="todo"
+        (todoUpdated)="onTodoUpdated($event)"
+        (todoDeleted)="onTodoDeleted($event)"
+        (tagAdded)="onTagAdded($event)"
+        (tagRemoved)="onTagRemoved($event)"
+        (subTaskAdded)="onSubTaskAdded($event)"
+        (subTaskUpdated)="onSubTaskUpdated($event)"
+      ></app-todo-item>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,125 @@
+<div class="todo-item" [class.completed]="todo.completed" [class.expanded]="isExpanded">
+  <div class="todo-header">
+    <div class="todo-main">
+      <input
+        type="checkbox"
+        [checked]="todo.completed"
+        (change)="toggleCompletion()"
+        class="todo-checkbox"
+      >
+
+      <div class="todo-content">
+        <h4 class="todo-title">{{ todo.title }}</h4>
+
+        <p class="todo-description" *ngIf="todo.description">{{ todo.description }}</p>
+
+        <!-- Tags -->
+        <div class="tags-container" *ngIf="todo.tags.length > 0">
+          <span *ngFor="let tag of todo.tags" class="tag">
+            🏷️ {{ tag }}
+            <button
+              type="button"
+              (click)="removeTag(tag)"
+              class="tag-remove"
+              *ngIf="!todo.completed"
+            >×</button>
+          </span>
+        </div>
+
+        <!-- Progression des sous-tâches -->
+        <div class="subtasks-progress" *ngIf="todo.subTasks.length > 0">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="getSubTaskCompletionPercentage()"></div>
+          </div>
+          <small class="progress-text">
+            {{ getCompletedSubTasksCount() }}/{{ todo.subTasks.length }} étapes
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <div class="todo-actions">
+      <button
+        (click)="toggleExpand()"
+        class="btn btn-icon"
+        [title]="isExpanded ? 'Réduire' : 'Détails'"
+      >
+        {{ isExpanded ? '−' : '+' }}
+      </button>
+      <button
+        (click)="deleteTodo()"
+        class="btn btn-icon btn-danger"
+        title="Supprimer"
+      >
+        ×
+      </button>
+    </div>
+  </div>
+
+  <!-- Section détaillée -->
+  <div class="todo-details" *ngIf="isExpanded">
+
+    <!-- Ajouter un tag -->
+    <div class="detail-section">
+      <h5>🏷️ Ajouter une catégorie</h5>
+      <div class="add-tag-container">
+        <input
+          type="text"
+          [(ngModel)]="newTag"
+          placeholder="Nouvelle catégorie..."
+          class="detail-input"
+          (keyup.enter)="addTag()"
+        >
+        <button
+          type="button"
+          (click)="addTag()"
+          class="btn btn-small"
+          [disabled]="!newTag.trim()"
+        >
+          Ajouter
+        </button>
+      </div>
+    </div>
+
+    <!-- Sous-tâches -->
+    <div class="detail-section">
+      <h5>📋 Sous-tâches ({{ getCompletedSubTasksCount() }}/{{ todo.subTasks.length }})</h5>
+
+      <!-- Liste des sous-tâches -->
+      <div class="subtasks-list" *ngIf="todo.subTasks.length > 0">
+        <div *ngFor="let subTask of todo.subTasks" class="subtask-item">
+          <label class="subtask-checkbox-container">
+            <input
+              type="checkbox"
+              [checked]="subTask.completed"
+              (change)="toggleSubTask(subTask)"
+            >
+            <span class="checkmark"></span>
+            <span class="subtask-title" [class.completed]="subTask.completed">
+              {{ subTask.title }}
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Ajouter une sous-tâche -->
+      <div class="add-subtask-container">
+        <input
+          type="text"
+          [(ngModel)]="newSubTaskTitle"
+          placeholder="Nouvelle étape..."
+          class="detail-input"
+          (keyup.enter)="addSubTask()"
+        >
+        <button
+          type="button"
+          (click)="addSubTask()"
+          class="btn btn-small btn-primary"
+          [disabled]="!newSubTaskTitle.trim()"
+        >
+          ✅
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
